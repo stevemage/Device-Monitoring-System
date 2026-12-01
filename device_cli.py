@@ -1,0 +1,42 @@
+import argparse
+import json
+from device_monitor import load_devices_from_json
+from device_monitor import filter_device_list_by_status
+from device_monitor import ALLOWED_STATUSES
+from api_demo import load_devices_from_url
+from urllib.error import HTTPError, URLError
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Filter devices by status.")
+    parser.add_argument("source", help="Path or URL to the JSON data")
+    parser.add_argument("status", choices=ALLOWED_STATUSES)
+    args = parser.parse_args()
+
+    try:
+        if args.source.startswith(("http://", "https://")):
+            _, devices = load_devices_from_url(args.source)
+        else:
+            devices = load_devices_from_json(args.source)
+
+    except HTTPError as error:
+        print(f"HTTP error {error.code}: {error.reason}")
+    except URLError as error:
+        print(f"Connection error: {error.reason}")
+    except FileNotFoundError:
+        print("File not found.")
+    except json.JSONDecodeError:
+        print("Source contains invalid JSON.")
+    except ValueError as error:
+        print(error)
+
+    else:
+        matches = filter_device_list_by_status(devices, args.status)
+
+        if len(matches) > 0:
+            for device in matches:
+                print(device["name"])
+        else:
+            print("No matching devices found.")
+
+
+
