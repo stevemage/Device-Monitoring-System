@@ -10,6 +10,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Filter devices by status.")
     parser.add_argument("source", help="Path or URL to the JSON data")
     parser.add_argument("status", choices=ALLOWED_STATUSES)
+    parser.add_argument("--count", action="store_true", help="Print only the number of matching devices.")
     args = parser.parse_args()
 
     try:
@@ -32,7 +33,9 @@ if __name__ == "__main__":
     else:
         matches = filter_device_list_by_status(devices, args.status)
 
-        if len(matches) > 0:
+        if args.count:
+            print(len(matches))
+        elif matches:
             for device in matches:
                 print(device["name"])
         else:

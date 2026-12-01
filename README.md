@@ -22,6 +22,11 @@ The accepted filters are `OK`, `WARNING`, and `OFFLINE`. If the source loads suc
 python device_cli.py --help
 ```
 
+```powershell
+python device_cli.py devices.json OK --count
+```
+Use --count to print only the number of matching devices. If no devices match, the command prints 0.
+
 ## Load data over HTTP
 
 Start a local HTTP server from the repository root:
