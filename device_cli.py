@@ -12,8 +12,13 @@ def main(argv=None):
     parser.add_argument("source", help="Path or URL to the JSON data")
     parser.add_argument("status", choices=ALLOWED_STATUSES)
     parser.add_argument("--count", action="store_true", help="Print only the number of matching devices.")
+    parser.add_argument("--ids", action="store_true", help="Print only IDs of matching devices.")
     # args = parser.parse_args()
     args = parser.parse_args(argv)
+
+    if args.count and args.ids:
+        print("Cannot use both switches --count and --ids.", file=sys.stderr)
+        return 2
 
     try:
         if args.source.startswith(("http://", "https://")):
@@ -43,6 +48,11 @@ def main(argv=None):
 
         if args.count:
             print(len(matches))
+        elif args.ids:
+            if not matches:
+                print("No matching devices found.")
+            for device in matches:
+                print(device["id"])
         elif matches:
             for device in matches:
                 print(device["name"])

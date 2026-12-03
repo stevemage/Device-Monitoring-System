@@ -1,0 +1,20 @@
+[
+    {
+        "id": 101,
+        "name": "Laser Controller",
+        "temperature": 42.5,
+        "online": true
+    },
+    {
+        "id": 103,
+        "name": "Vacuum Pump",
+        "temperature": 35.0,
+        "online": false
+    },
+    {
+        "id": 104,
+        "name": "Power Supply",
+        "temperature": 65.0,
+        "online": true
+    }
+]
