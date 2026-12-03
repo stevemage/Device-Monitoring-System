@@ -1,17 +1,19 @@
 import argparse
 import json
+import sys
 from device_monitor import load_devices_from_json
 from device_monitor import filter_device_list_by_status
 from device_monitor import ALLOWED_STATUSES
 from api_demo import load_devices_from_url
 from urllib.error import HTTPError, URLError
 
-if __name__ == "__main__":
+def main(argv=None):
     parser = argparse.ArgumentParser(description="Filter devices by status.")
     parser.add_argument("source", help="Path or URL to the JSON data")
     parser.add_argument("status", choices=ALLOWED_STATUSES)
     parser.add_argument("--count", action="store_true", help="Print only the number of matching devices.")
-    args = parser.parse_args()
+    # args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     try:
         if args.source.startswith(("http://", "https://")):
@@ -24,11 +26,17 @@ if __name__ == "__main__":
     except URLError as error:
         print(f"Connection error: {error.reason}")
     except FileNotFoundError:
-        print("File not found.")
+        print("File not found.", file=sys.stderr)
+        # raise SystemExit(1)
+        return 1
     except json.JSONDecodeError:
-        print("Source contains invalid JSON.")
+        print("Source contains invalid JSON.", file=sys.stderr)
+        # raise SystemExit(1)
+        return 1
     except ValueError as error:
-        print(error)
+        print(error, file=sys.stderr)
+        # raise SystemExit(1)
+        return 1
 
     else:
         matches = filter_device_list_by_status(devices, args.status)
@@ -41,5 +49,8 @@ if __name__ == "__main__":
         else:
             print("No matching devices found.")
 
+        return 0
 
+if __name__ == "__main__":
+    raise(SystemExit(main()))
 
